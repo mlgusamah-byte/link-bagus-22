@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <title>Jumpscare Loading</title>
+    <style>
+        /* ==== GLOBAL ==== */
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            background: #000;
+            color: white;
+            font-family: Arial, sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            overflow: hidden;
+            text-align: center;
+        }
+
+        a#prank {
+            color: #00aaff;
+            font-size: 1.5rem;
+            padding: 12px 24px;
+            border: 2px solid #00aaff;
+            border-radius: 10px;
+            text-decoration: none;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        a#prank:hover {
+            background-color: #00aaff;
+            color: #000;
+        }
+
+        /* ==== LOADING SCREEN ==== */
+        #loading-screen {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(0,0,0,0.9);
+            justify-content: center;
+            align-items: center;
+            flex-direction: column;
+            z-index: 1000;
+        }
+
+        .loader {
+            width: 60px;
+            height: 60px;
+            border: 6px solid #333;
+            border-top-color: #00aaff;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin-bottom: 20px;
+        }
+
+        @keyframes spin {
+            100% { transform: rotate(360deg); }
+        }
+
+        /* ==== JUMPSCARE SCREEN ==== */
+        #jumpscare {
+            position: fixed;
+            inset: 0;
+            background: black;
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 2000;
+        }
+
+        #jumpscare img {
+            max-width: 100%;
+            max-height: 100%;
+            object-fit: contain;
+            animation: flash 0.2s infinite;
+        }
+
+        @keyframes flash {
+            0% { filter: brightness(0.4); }
+            50% { filter: brightness(1.4); }
+            100% { filter: brightness(0.4); }
+        }
+
+        /* ==== RESPONSIVE ==== */
+        @media (max-width: 768px) {
+            a#prank {
+                font-size: 1.2rem;
+                padding: 10px 20px;
+            }
+
+            .loader {
+                width: 50px;
+                height: 50px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            a#prank {
+                font-size: 1rem;
+                padding: 8px 16px;
+            }
+
+            .loader {
+                width: 40px;
+                height: 40px;
+            }
+        }
+
+    </style>
+</head>
+<body>
+
+    <a id="prank">Klik link ini</a>
+
+    <!-- Loading -->
+    <div id="loading-screen">
+        <div class="loader"></div>
+        <p>Loading...</p>
+    </div>
+
+    <!-- Jumpscare -->
+    <div id="jumpscare">
+        <img src="assets/main-list-image-bad7b913-5867-4dec-85f1-e1d11f998ec4-7.jpg" alt="Jumpscare">
+    </div>
+
+    <!-- Suara -->
+    <audio id="scream">
+        <source src="assets/jumpscare-94984.mp3" type="audio/mpeg">
+    </audio>
+
+<script>
+    const link = document.getElementById("prank");
+    const loading = document.getElementById("loading-screen");
+    const jumpscare = document.getElementById("jumpscare");
+    const sound = document.getElementById("scream");
+
+    link.addEventListener("click", (e) => {
+        e.preventDefault();
+        loading.style.display = "flex";   
+
+        setTimeout(() => {
+            loading.style.display = "none";
+            jumpscare.style.display = "flex";
+            
+            // mainkan audio
+            sound.currentTime = 0;
+            sound.play();
+
+            // ulangi audio sampai 10 detik
+            let startTime = Date.now();
+
+            sound.addEventListener('ended', function loopAudio() {
+                if(Date.now() - startTime < 10000) { // 10 detik
+                    sound.currentTime = 0;
+                    sound.play();
+                } else {
+                    sound.removeEventListener('ended', loopAudio);
+                }
+            });
+
+            // hentikan jumpscare setelah 10 detik
+            setTimeout(() => {
+                jumpscare.style.display = "none";
+                sound.pause();
+                sound.currentTime = 0;
+            }, 10000);
+
+        }, 3000);
+    });
+</script>
+
+</body>
+</html>
+
+
